@@ -1,6 +1,6 @@
 # Katalog Mata Kuliah
 
-Aplikasi Android berbasis Kotlin dan Jetpack Compose untuk mengelola katalog data mata kuliah program studi Informatika. Aplikasi ini dirancang menggunakan arsitektur MVVM (Model-View-ViewModel) dengan Unidirectional Data Flow (UDF) dan StateFlow untuk Tugas Pertemuan 7 (Milestone Hari ke-6).
+Aplikasi Android berbasis Kotlin dan Jetpack Compose untuk mengelola katalog data mata kuliah program studi Informatika. Aplikasi ini dirancang menggunakan arsitektur MVVM (Model-View-ViewModel) dengan Unidirectional Data Flow (UDF) dan StateFlow untuk **Tugas Pertemuan 7**.
 
 ## Identitas Mahasiswa
 

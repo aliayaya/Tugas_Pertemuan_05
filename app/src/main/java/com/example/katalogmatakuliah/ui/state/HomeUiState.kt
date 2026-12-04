@@ -1,12 +1,12 @@
 package com.example.katalogmatakuliah.ui.state
 
-import com.example.katalogmatakuliah.data.Course
+import com.example.katalogmatakuliah.data.Post
 import com.example.katalogmatakuliah.datastore.SortOrder
 
 data class HomeUiState(
-    val courses: List<Course> = emptyList(),
+    val posts: List<Post> = emptyList(),
     val searchQuery: String = "",
-    val sortOrder: SortOrder = SortOrder.BY_NAME,
+    val sortOrder: SortOrder = SortOrder.BY_TITLE,
     val isEmpty: Boolean = false,
     val totalCount: Int = 0,
 )

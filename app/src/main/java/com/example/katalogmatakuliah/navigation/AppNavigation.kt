@@ -1,7 +1,6 @@
 package com.example.katalogmatakuliah.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -13,11 +12,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.katalogmatakuliah.ui.screens.DetailScreen
-import com.example.katalogmatakuliah.ui.screens.FormScreen
 import com.example.katalogmatakuliah.ui.screens.HomeScreen
 import com.example.katalogmatakuliah.ui.screens.SettingsScreen
 import com.example.katalogmatakuliah.ui.viewmodel.DetailViewModel
-import com.example.katalogmatakuliah.ui.viewmodel.FormViewModel
 import com.example.katalogmatakuliah.ui.viewmodel.HomeViewModel
 import com.example.katalogmatakuliah.ui.viewmodel.SettingsViewModel
 import kotlinx.serialization.Serializable
@@ -26,10 +23,7 @@ import kotlinx.serialization.Serializable
 object HomeRoute
 
 @Serializable
-data class DetailRoute(val courseId: Int)
-
-@Serializable
-data class FormRoute(val courseId: Int? = null)
+data class DetailRoute(val postId: Int)
 
 @Serializable
 object SettingsRoute
@@ -49,14 +43,8 @@ fun AppNavHost(
             HomeScreen(
                 uiState = uiState,
                 onSearchQueryChange = viewModel::onSearchQueryChanged,
-                onCourseClick = { courseId ->
-                    navController.navigate(DetailRoute(courseId))
-                },
-                onDeleteCourseClick = { courseId ->
-                    viewModel.deleteCourse(courseId)
-                },
-                onAddCourseClick = {
-                    navController.navigate(FormRoute(courseId = null))
+                onPostClick = { postId ->
+                    navController.navigate(DetailRoute(postId))
                 },
                 onSettingsClick = {
                     navController.navigate(SettingsRoute)
@@ -70,51 +58,11 @@ fun AppNavHost(
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                viewModel.loadCourse(route.courseId)
+                viewModel.loadPost(route.postId)
             }
 
             DetailScreen(
                 uiState = uiState,
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onEditClick = { courseId ->
-                    navController.navigate(FormRoute(courseId = courseId))
-                },
-                onDeleteClick = { courseId ->
-                    viewModel.deleteCourse(courseId) {
-                        navController.popBackStack()
-                    }
-                }
-            )
-        }
-
-        composable<FormRoute> { backStackEntry ->
-            val route: FormRoute = backStackEntry.toRoute()
-            val viewModel: FormViewModel = viewModel()
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-            LaunchedEffect(route.courseId) {
-                viewModel.initForm(route.courseId)
-            }
-
-            LaunchedEffect(uiState.isSaveSuccess) {
-                if (uiState.isSaveSuccess) {
-                    viewModel.resetSaveSuccess()
-                    navController.popBackStack()
-                }
-            }
-
-            FormScreen(
-                uiState = uiState,
-                onCodeChange = viewModel::onCodeChanged,
-                onNameChange = viewModel::onNameChanged,
-                onSksChange = viewModel::onSksChanged,
-                onSemesterChange = viewModel::onSemesterChanged,
-                onDescriptionChange = viewModel::onDescriptionChanged,
-                onSaveClick = {
-                    viewModel.saveCourse()
-                },
                 onBackClick = {
                     navController.popBackStack()
                 }

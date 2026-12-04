@@ -141,16 +141,15 @@ fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Urutkan Mata Kuliah",
+                            text = "Urutkan Artikel",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
                     val sortOptions = listOf(
-                        SortOrder.BY_NAME to "Berdasarkan Nama",
-                        SortOrder.BY_CODE to "Berdasarkan Kode",
-                        SortOrder.BY_SEMESTER to "Berdasarkan Semester"
+                        SortOrder.BY_TITLE to "Berdasarkan Judul",
+                        SortOrder.BY_ID to "Berdasarkan ID"
                     )
 
                     sortOptions.forEach { (order, label) ->

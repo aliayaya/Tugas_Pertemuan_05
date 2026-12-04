@@ -1,5 +1,6 @@
 package com.example.katalogmatakuliah.datastore
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -12,29 +13,31 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
 
-class UserPreferencesRepository private constructor(private val context: Context) {
+@SuppressLint("StaticFieldLeak")
+class UserPreferencesRepository private constructor(context: Context) {
+    private val applicationContext = context.applicationContext
 
-    val isDarkModeFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+    val isDarkModeFlow: Flow<Boolean> = applicationContext.dataStore.data.map { preferences ->
         preferences[IS_DARK_MODE] ?: true
     }
 
-    val sortOrderFlow: Flow<SortOrder> = context.dataStore.data.map { preferences ->
-        val sortName = preferences[SORT_ORDER] ?: SortOrder.BY_NAME.name
+    val sortOrderFlow: Flow<SortOrder> = applicationContext.dataStore.data.map { preferences ->
+        val sortName = preferences[SORT_ORDER] ?: SortOrder.BY_TITLE.name
         try {
             SortOrder.valueOf(sortName)
         } catch (_: Exception) {
-            SortOrder.BY_NAME
+            SortOrder.BY_TITLE
         }
     }
 
     suspend fun setDarkMode(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        applicationContext.dataStore.edit { preferences ->
             preferences[IS_DARK_MODE] = enabled
         }
     }
 
     suspend fun setSortOrder(sortOrder: SortOrder) {
-        context.dataStore.edit { preferences ->
+        applicationContext.dataStore.edit { preferences ->
             preferences[SORT_ORDER] = sortOrder.name
         }
     }

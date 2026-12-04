@@ -1,8 +1,8 @@
 package com.example.katalogmatakuliah.ui.state
 
-import com.example.katalogmatakuliah.data.Course
+import com.example.katalogmatakuliah.data.Post
 
 data class DetailUiState(
-    val course: Course? = null,
+    val post: Post? = null,
     val isNotFound: Boolean = false
 )

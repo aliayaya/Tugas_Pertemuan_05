@@ -15,10 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
@@ -26,7 +24,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,8 +38,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.katalogmatakuliah.data.Course
+import com.example.katalogmatakuliah.data.Post
 import com.example.katalogmatakuliah.ui.state.HomeUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,9 +48,7 @@ import com.example.katalogmatakuliah.ui.state.HomeUiState
 fun HomeScreen(
     uiState: HomeUiState,
     onSearchQueryChange: (String) -> Unit,
-    onCourseClick: (Int) -> Unit,
-    onDeleteCourseClick: (Int) -> Unit,
-    onAddCourseClick: () -> Unit,
+    onPostClick: (Int) -> Unit,
     onSettingsClick: () -> Unit
 ) {
     Scaffold(
@@ -60,7 +56,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Katalog Mata Kuliah",
+                        text = "Katalog Artikel",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold
                         ),
@@ -80,18 +76,6 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddCourseClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Tambah Mata Kuliah"
-                )
-            }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
@@ -116,7 +100,7 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Cari mata kuliah atau kode...") },
+                    placeholder = { Text("Cari artikel...") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -153,7 +137,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Daftar Mata Kuliah (${uiState.courses.size})",
+                        text = "Daftar Artikel (${uiState.posts.size})",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -189,16 +173,16 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "Mata Kuliah Tidak Ditemukan",
+                                text = "Artikel Tidak Ditemukan",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = if (uiState.searchQuery.isNotEmpty()) {
-                                    "Tidak ada mata kuliah yang cocok dengan kata kunci \"${uiState.searchQuery}\"."
+                                    "Tidak ada artikel yang cocok dengan kata kunci \"${uiState.searchQuery}\"."
                                 } else {
-                                    "Belum ada data mata kuliah yang tersimpan di database."
+                                    "Belum ada data artikel yang tersedia."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -207,15 +191,14 @@ fun HomeScreen(
                     }
                 }
             } else {
-                // Items Daftar Mata Kuliah
+                // Items Daftar Artikel
                 items(
-                    items = uiState.courses,
+                    items = uiState.posts,
                     key = { it.id }
-                ) { course ->
-                    CourseItemCard(
-                        course = course,
-                        onClick = { onCourseClick(course.id) },
-                        onDelete = { onDeleteCourseClick(course.id) }
+                ) { post ->
+                    PostItemCard(
+                        post = post,
+                        onClick = { onPostClick(post.id) }
                     )
                 }
             }
@@ -281,10 +264,9 @@ private fun StudentHeaderCard() {
 }
 
 @Composable
-private fun CourseItemCard(
-    course: Course,
-    onClick: () -> Unit,
-    onDelete: () -> Unit
+private fun PostItemCard(
+    post: Post,
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -307,7 +289,7 @@ private fun CourseItemCard(
                 modifier = Modifier.padding(end = 12.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Book,
+                    imageVector = Icons.Default.Article,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(10.dp)
@@ -318,37 +300,34 @@ private fun CourseItemCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = course.name,
+                    text = post.title,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Kode: ${course.code}",
+                        text = "ID: ${post.id}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${course.sks} SKS",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "Sem. ${course.semester}",
+                        text = "User: ${post.userId}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Hapus Mata Kuliah",
-                    tint = MaterialTheme.colorScheme.error
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = post.body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

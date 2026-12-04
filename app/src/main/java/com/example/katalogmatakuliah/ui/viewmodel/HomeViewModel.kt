@@ -3,7 +3,7 @@ package com.example.katalogmatakuliah.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.katalogmatakuliah.data.CourseRepository
+import com.example.katalogmatakuliah.data.PostRepository
 import com.example.katalogmatakuliah.datastore.SortOrder
 import com.example.katalogmatakuliah.datastore.UserPreferencesRepository
 import com.example.katalogmatakuliah.ui.state.HomeUiState
@@ -12,42 +12,36 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val userPreferencesRepository = UserPreferencesRepository.getInstance(application)
     private val searchQueryFlow = MutableStateFlow("")
 
-    init {
-        CourseRepository.initialize(application)
-    }
-
     val uiState: StateFlow<HomeUiState> = combine(
-        CourseRepository.getCoursesFlow(),
+        PostRepository.getPostsFlow(),
         searchQueryFlow,
         userPreferencesRepository.sortOrderFlow
-    ) { courses, query, sortOrder ->
+    ) { posts, query, sortOrder ->
         val filtered = if (query.isBlank()) {
-            courses
+            posts
         } else {
-            courses.filter { course ->
-                course.name.contains(query, ignoreCase = true) ||
-                        course.code.contains(query, ignoreCase = true)
+            posts.filter { post ->
+                post.title.contains(query, ignoreCase = true) ||
+                        post.body.contains(query, ignoreCase = true)
             }
         }
 
         val sorted = when (sortOrder) {
-            SortOrder.BY_NAME -> filtered.sortedBy { it.name }
-            SortOrder.BY_CODE -> filtered.sortedBy { it.code }
-            SortOrder.BY_SEMESTER -> filtered.sortedBy { it.semester }
+            SortOrder.BY_TITLE -> filtered.sortedBy { it.title }
+            SortOrder.BY_ID -> filtered.sortedBy { it.id }
         }
 
         HomeUiState(
-            courses = sorted,
+            posts = sorted,
             searchQuery = query,
             sortOrder = sortOrder,
             isEmpty = sorted.isEmpty(),
-            totalCount = courses.size
+            totalCount = posts.size
         )
     }.stateIn(
         scope = viewModelScope,
@@ -57,11 +51,5 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onSearchQueryChanged(query: String) {
         searchQueryFlow.value = query
-    }
-
-    fun deleteCourse(courseId: Int) {
-        viewModelScope.launch {
-            CourseRepository.deleteCourse(courseId)
-        }
     }
 }
