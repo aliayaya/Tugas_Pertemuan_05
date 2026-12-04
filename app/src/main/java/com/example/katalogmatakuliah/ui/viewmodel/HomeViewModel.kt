@@ -3,6 +3,7 @@ package com.example.katalogmatakuliah.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.katalogmatakuliah.data.Post
 import com.example.katalogmatakuliah.data.PostRepository
 import com.example.katalogmatakuliah.datastore.SortOrder
 import com.example.katalogmatakuliah.datastore.UserPreferencesRepository
@@ -12,16 +13,23 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val userPreferencesRepository = UserPreferencesRepository.getInstance(application)
     private val searchQueryFlow = MutableStateFlow("")
+    private val rawPostsFlow = MutableStateFlow<List<Post>>(emptyList())
+    private val isLoadingFlow = MutableStateFlow(false)
+    private val errorFlow = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<HomeUiState> = combine(
-        PostRepository.getPostsFlow(),
+        rawPostsFlow,
         searchQueryFlow,
-        userPreferencesRepository.sortOrderFlow
-    ) { posts, query, sortOrder ->
+        userPreferencesRepository.sortOrderFlow,
+        isLoadingFlow,
+        errorFlow
+    ) { posts, query, sortOrder, isLoading, error ->
         val filtered = if (query.isBlank()) {
             posts
         } else {
@@ -38,16 +46,40 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
         HomeUiState(
             posts = sorted,
+            isLoading = isLoading,
+            errorMessage = error,
             searchQuery = query,
             sortOrder = sortOrder,
-            isEmpty = sorted.isEmpty(),
+            isEmpty = sorted.isEmpty() && !isLoading && error == null,
             totalCount = posts.size
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = HomeUiState()
+        initialValue = HomeUiState(isLoading = true)
     )
+
+    init {
+        loadPosts()
+    }
+
+    fun loadPosts() {
+        viewModelScope.launch {
+            isLoadingFlow.value = true
+            errorFlow.value = null
+            val result = PostRepository.getPosts()
+            result.fold(
+                onSuccess = { posts ->
+                    rawPostsFlow.value = posts
+                    isLoadingFlow.value = false
+                },
+                onFailure = { exception ->
+                    errorFlow.value = exception.localizedMessage ?: "Gagal memuat data artikel dari server."
+                    isLoadingFlow.value = false
+                }
+            )
+        }
+    }
 
     fun onSearchQueryChanged(query: String) {
         searchQueryFlow.value = query

@@ -16,12 +16,21 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
 
     fun loadPost(postId: Int) {
         viewModelScope.launch {
-            val post = PostRepository.getPostById(postId)
-            if (post != null) {
-                _uiState.value = DetailUiState(post = post, isNotFound = false)
-            } else {
-                _uiState.value = DetailUiState(post = null, isNotFound = true)
-            }
+            _uiState.value = DetailUiState(isLoading = true)
+            val result = PostRepository.getPostById(postId)
+            result.fold(
+                onSuccess = { post ->
+                    _uiState.value = DetailUiState(post = post, isLoading = false, isNotFound = false)
+                },
+                onFailure = { exception ->
+                    _uiState.value = DetailUiState(
+                        post = null,
+                        isLoading = false,
+                        errorMessage = exception.localizedMessage ?: "Gagal memuat detail artikel.",
+                        isNotFound = true
+                    )
+                }
+            )
         }
     }
 }

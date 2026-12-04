@@ -48,7 +48,8 @@ fun AppNavHost(
                 },
                 onSettingsClick = {
                     navController.navigate(SettingsRoute)
-                }
+                },
+                onRetry = viewModel::loadPosts
             )
         }
 
